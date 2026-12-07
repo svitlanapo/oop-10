@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажер: Інкапсуляція та успадкування в Python</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#14213d;--mut:#5b6678;--ac:#3b5bdb;--acs:#e7ecfd;--ok:#2b8a3e;--oks:#e3f6e8;--bad:#c92a2a;--bads:#fde8e8;--wr:#b36b00;--line:#d5dce8;--code:#12192b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1524;--card:#18223a;--ink:#e8edf8;--mut:#9aa7bf;--ac:#7c96ff;--acs:#243257;--ok:#6fd48a;--oks:#173a26;--bad:#ff8a8a;--bads:#432024;--wr:#ffc266;--line:#2c3a5c;--code:#0a0f1c}}
+*{box-sizing:border-box}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
+main{max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 8px}h2{font-size:1.25rem;margin:0 0 14px;line-height:1.35}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:.95rem}
+code,pre,.mono{font-family:ui-monospace,Consolas,Menlo,monospace}
+input[type=email],input[type=text]{width:100%;font:inherit;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--ac);outline-offset:2px}
+.btn{display:block;width:100%;font:inherit;font-weight:700;padding:16px;border:0;border-radius:12px;background:var(--ac);color:#fff;cursor:pointer;margin-top:12px;min-height:54px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.vr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.vr .btn{margin:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-bottom:12px;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.lvl{display:inline-block;font-size:.85rem;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--acs);color:var(--ac);margin-bottom:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:2px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;min-height:54px}
+.opt input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--ac)}
+.opt.sel{border-color:var(--ac);background:var(--acs)}
+.locked .opt,.locked .ln{cursor:default}
+pre.code{background:var(--code);color:#e6ebf7;border-radius:12px;padding:12px 0;margin:0 0 12px;overflow-x:auto;font-size:.92rem;line-height:1.7}
+.ln{display:flex;align-items:center;padding:0 12px;min-width:max-content;cursor:pointer;border-left:4px solid transparent}
+.ln b{width:2.2em;color:#7d8aa8;font-weight:400;user-select:none}.ln input{margin-right:10px;width:18px;height:18px;accent-color:#7c96ff}
+.ln.sel{background:#2a3a72;border-left-color:#7c96ff}
+.fill{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--code);color:#e6ebf7;padding:14px;border-radius:12px;margin-bottom:12px}
+.fill input{flex:1;min-width:120px;max-width:220px;background:#1d2845;color:#fff;border:2px solid #3a4a7a;font-family:inherit;padding:10px}
+.fb{margin-top:14px;padding:14px;border-radius:12px}.fb.ok{background:var(--oks)}.fb.no{background:var(--bads)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.st{background:var(--bg);border-radius:12px;padding:12px}.st b{display:block;font-size:1.5rem}
+.notice{background:var(--bads);border-radius:12px;padding:12px;margin-bottom:14px}
+.big{font-size:1.8rem;font-weight:800;line-height:1.1}
+ul.log{padding-left:20px;margin:6px 0 12px;font-size:.9rem}
+.rv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rv span{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;font-weight:700}.rv .y{background:var(--oks);color:var(--ok)}.rv .n{background:var(--bads);color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(10,15,30,.7);display:grid;place-items:center;padding:16px;z-index:9}.modal .card{max-width:440px}
+@media print{body{display:none}}
+.res{font-size:14px;line-height:1.4;padding:16px 18px}.res h1{font-size:20px;margin-bottom:4px}.res p{margin-bottom:6px}.res .mut,.res ul.log{font-size:13px}.res .stats{gap:8px;margin:10px 0}.res .st{padding:8px 10px}.res .st b,.res .st .big{font-size:20px}.res .rv{gap:4px;margin:4px 0 8px}.res .rv span{width:28px;height:28px;font-size:14px}.res .btn{min-height:44px;padding:10px;margin-top:8px}.res .notice{padding:8px;margin-bottom:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="modal" id="warn" hidden><div class="card" role="alertdialog" aria-labelledby="wt"><h2 id="wt">⚠️ Попередження</h2><p id="wmsg"></p><button class="btn" id="wok">Зрозуміло, продовжити</button></div></div>
+
+<script>
+"use strict";
+const KEY="oop_trainer_v3",$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function H(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+const OK=new Set("axbm5rif67 i78f4jin2j xgvtyidg5l 1zvpflupmrk 20komkld0i7 16bwsz5vker 1a1ifsfegkj 1t2gt4grmb4 22m26nwqiis w73sj0dljj 25tcwocf221 28m09y8ncgl 2s76084fku jfpkguvfj2 1n1s9g2q9s4 dkd04y1m8x 1di0uzg19ag h6i1lgs2ph 191q85f8jev 294u5s18p7g dwx7dqt36d wmjwy1kzvp erw7842w9f 354g8op6rb 1sgc0pdohlh dbdllrcn3m 25gmk0yn6c7 dt7aeuj2i3 1tnnv0wc8l6 cxpky9y06f 8m2hb4hfvs 19r9lz5zo0a m1dioyebst 2eo6kwo49ot gjx1sfyh1s 1n825150x9o hcubbn57j 27z0pomdrem 27gqga6j55o o0ti2312wj pjrdmuv6ei xyttc17inj 20194mek8mw ee805q6r15 2ab2ltz72i4 17jzvcs5ub8 27cx1x6ubal 28zi25o1um0 1oz14rijvz5 7zg20809y2 26z7f02bwbq 1t0za42asrq 1hzd6mo6fg2 694batmjl4 18oz665tvku 21gds2fko01 pjlc6foqpu m1umcnqi1m hcjlef66vs 1yvua42p7oe bsyckl75zt 1gbcow1dke0 1bary84t4w6 3l4qopthh1 13af0ckzd64 q6d9c38eov ts83equ5g4 19un6r170nh z1nh3egkt2 v9dp6sxon7 aj6zln8s0x 1ovs82xu8y2 220ovwwmv9n 162g6djqi5q 1uay9qqk0gt 14g3kdkrdwa 9tx4pbwu6f 1zdgb4bskfn 1f2pi7iwwag yzbpxz6yvb 1s5j0qkyd5i 1gxbl6tuj8f 1zlylpivr5x 1b067kc5ss4 1tqm7iu3o1s 1o3a11jtq8j fwv1cg9ss4 1nifbdwhxjb 1md3d9p7239 4hntsqc45f n37edmxae3 1xpq2cw3mhs 172porqdbgi sba87bzoyp 124gh3fuzna 1pu310xdz9h tkkzbwzd74 v6fgoaghcs 208055qe2sv 94z8h9ngnh 180xo817a8t 19lptqyo24 1jvs43j0xve 1yviytmf6rz 17dll2d9xjh 27sigl24sp1 1yjrbvs8tm7 1uy584pppw2 1j1c6eff71s il9nxrkhwy 6v9gglfp5i 1q5e3si7mr 53ymt7x7i0 1jzdvr4fnfn 1mnqk4tnmq9 2ay2ktstxvl i9x7v2gode 1c74kbwp5kg 2epnkzr8bnb 1gd258fp74 141p7b82oua fjudbyujrm 1r5liq61o6p 1e4nxoyav9f 2a1nra1go6t 22vvnki59es 21szf3ioh29 e8kn2wl1d6 26o1zxnkj76 1uty3ri6paz q7tlirjqw3 2014hr7ez30 7sjhyrchj4 11zsb8vzn9 1rxjud9sxhl 1y0kp7l52lx 2821zlmvqcf vdjgn28w20 1me8ujsxzvg 1qvckdybjhr fn70ynj4zo x8oeyicr2h 1pysz3vbjdx 2d1jddnozob 1979u5u3blz cetkwjw810 1r0nqfqvprn 1ubmztfcgqt 1r873931sxd 1nvkjmon7gw 2j4wip3sp0 a2ycft3xnn oeis6kqt7b 1oqret8lsw5 1sdfvrncrle 112z6trdcvm 3y0nx8b5ol 1v89cksdnnz 1g8kz1bunia 181vltsf5w3 xecpdlnrs9 2ja8x0462h 2bnqcmhfj9l n3ez5u2am5 1fq7w7yez7g t7k98arf78 5fq343407a 2dre4l40o77 dqhbnm0e6a 1em1f8aixx9 cq2ru6340t 2c80ul5qbt7 244z4x7uukp 15146sbb0lq l7m6uyz794 8xok2cqt20 r2ff0levux 2drjgi042mv 28kkz8zbg36 zh456ayq2f 1cayrjxa7 106rxdbher6 10qs2m9gh3i 1yv2m8jfcb7 168w4qexhxm 2gk34mu7hut b0fehvsgys u71ex6ihp 14wbwg6s09g r80q3zgjpz 1at01cwlqti 1b4j92sn8ih ah6sbpu635 2a9i8ii4wzc 1yrgjjqxdp8 pltkg1hfx0 kjjs59r2su m0sa6szi6q mopug6ftfk 2ca5lbmsxx2 28mln64evfy 95d92bhh19 1mpwxdohwrr g8wn5muc5w 4uvdx47pna 8o3y1dcqnz 5f7utnsbs5 13vze7lrk5g 1qam8iwukff 12u48f7ehxz 15juaiuhxae 2afg5feynth 29sygh46gp3 1bx4q0khe5k 4qqxev3vlf r248bvetvy 1930v58dk4g 2818ynv1hnp 2689wq4cbz2 2ezrbqmv5z0 2bcn5tj45ay f80l4gdcym 1ov0cr1i5yu 272t5licz4m 1dzf5l56ljt 4lbr46qw2g vrucfbo4cm mav776c2ja 2fh9jbwxkzi 1dal3nqmyj5 65uu3jfodn 19imjd8wkw4 boonli8upk enjhmau7qo 1ug6ua4ywby y5ss1uls2o p9oy82w4kz 1hlrlb69u7z 21xr6m7sajw 29alwf0pmcd 1dv96t3i3gc 1on8uszufvp ixzrdydco fhh7z4vtop 212oncjnw80 6uqg6ti6y4 ps8kn374ns 2bf652qfsk6 l36u9sk8vb 1y5iu78wqyi 9fiemvs8k2 hnjvknvowl 1nth4ni3m6n 1eibv7likgl 2b9w1vvgl2y 1fyug320xwy 1yxzdazrwmv 111brlkky1r tza10tte1g 11i1ugsu3cq 2d994bxtvhw 1oldp6bqanx o3ifaxzmiz 1yg2fdi3aff 1v4j6lesg6w 2c1f2xdm9vo gzmc7p69zs 1pxartv812o qmgtae5eji 1nolc8iru9w 1mdy9h2idaf cjuuwiobgh dhz3huxyme 1simutrt8lp hqxf0nz488 1up99wkfa78 1rece4zmezt b60ne3dwz 254wl086reu 1mdal6jwf3y".split(" "));
+const LV=["","Початковий рівень","Середній рівень","Достатній рівень","Високий рівень"];
+
+const V={1:[
+{l:1,t:"s",q:"Що таке інкапсуляція в ООП?",o:["Створення нових класів на основі наявних","Об’єднання даних і методів в одному класі та захист внутрішнього стану об’єкта","Різна реакція об’єктів на однакові команди","Зберігання лише наборів даних у списках","Об’єднання окремих блоків коду у функції"],a:1,h:"Повтори, що таке «капсула» в ООП і чим інкапсуляція відрізняється від успадкування та поліморфізму."},
+{l:1,t:"s",q:"Як у Python позначається приватний атрибут?",o:["self.balance","self._balance","self.__balance","self.balance__","private self.balance"],a:2,h:"Повтори три рівні доступу та кількість підкреслень для кожного."},
+{l:1,t:"s",q:"Який запис створює дочірній клас Car, що успадковує клас Transport?",o:["class Transport(Car):","class Car -> Transport:","class Car(Transport):","class Car = Transport","inherit Car from Transport:"],a:2,h:"Повтори синтаксис: class Нащадок(Батько)."},
+{l:1,t:"s",q:"Що робить рядок super().__init__(name) у конструкторі нащадка?",o:["Видаляє конструктор батька","Створює новий порожній клас","Робить атрибут name приватним","Викликає конструктор батьківського класу й передає йому name","Перевизначає метод move()"],a:3,h:"Повтори, для чого потрібна функція super() у конструкторі нащадка."},
+{l:2,t:"m",q:"Оберіть ВСІ правильні твердження про рівні доступу.",o:["Одне підкреслення (_counter) — негласна домовленість: не чіпати ззовні напряму","Звернення ззовні до self.__balance спричиняє AttributeError","Python технічно блокує будь-яке читання _counter ззовні","Публічний атрибут self.owner доступний з будь-якого місця програми","Класи-нащадки мають прямий доступ до приватного __balance батька"],a:[0,1,3],h:"Повтори, чим захищений атрибут відрізняється від приватного і хто має до них доступ."},
+{l:2,t:"m",q:"Оберіть ВСІ дії, які може виконати клас-нащадок.",o:["Додати власний метод, якого немає в батька","Перевизначити метод батька з тією самою назвою","Викликати super().__init__() і додати новий атрибут","Мати лише ті атрибути, що є в батька","Успадкувати без копіювання коду батька"],a:[0,1,2,4],h:"Повтори, що саме нащадок отримує від батька і що може додати чи змінити (overriding)."},
+{l:3,t:"f",q:"Впишіть пропущене слово, щоб клас Dog успадковував клас Animal.",tpl:"class Dog(##):",a:[["Animal"]],h:"Повтори, що пишеться в дужках після імені дочірнього класу (і що регістр має значення)."},
+{l:3,t:"f",q:"У конструкторі нащадка потрібно передати name батьківському класу. Впишіть два пропущені слова.",tpl:"##().##(name)",a:[["super"],["__init__"]],h:"Повтори, як за допомогою super() викликається конструктор батьківського класу."},
+{l:4,t:"c",q:"Знайдіть рядки з помилками. Позначте їх усі.",code:["class Animal:","    def __init__(self, name):","        name = name","class Dog Animal:","    def __init__(self, name, breed):","        super().__init__(name)","        self.breed = breed","dog = Dog(\"Рекс\", \"вівчарка\")"],a:[3,4],h:"Повтори, як у конструкторі зберігається атрибут об’єкта та як записується ім’я батька у визначенні класу."},
+{l:4,t:"c",q:"Знайдіть рядки з помилками. Позначте їх усі.",code:["class BankCard:","    def __init__(self, owner, balance):","        self.owner = owner","        self.__balance = balance","    def deposit(self, amount):","        if amount > 0:","            self.balance = self.balance + amount","card = BankCard(\"Іван\", 100)","print(card.__balance)"],a:[7,9],h:"Повтори правила роботи з приватними атрибутами: як вони називаються і як отримати до них доступ ззовні."}
+],2:[
+{l:1,t:"s",q:"Яка аналогія допомагає зрозуміти інкапсуляцію?",o:["Ліки в захисній оболонці-капсулі","Дерево з багатьма гілками","Список покупок","Дзеркало, що відображає все навколо","Відкритий склад без дверей"],a:0,h:"Повтори, що означає «капсула» в ООП: які дані й методи вона об’єднує та від чого захищає."},
+{l:1,t:"s",q:"Атрибут self._counter у класі є:",o:["публічним","приватним","захищеним","статичним","константою"],a:2,h:"Повтори, що означає одне підкреслення перед назвою атрибута."},
+{l:1,t:"s",q:"Як називається клас, від якого успадковують інші класи?",o:["Дочірній","Базовий (батьківський)","Приватний","Допоміжний","Нащадок"],a:1,h:"Повтори терміни: базовий (батьківський) клас і дочірній клас (нащадок)."},
+{l:1,t:"s",q:"Що станеться, якщо в конструкторі нащадка не викликати super().__init__()?",o:["Python викличе його сам і приховає помилку","Клас не вдасться створити","Атрибути батька не створяться, а звернення до них дасть AttributeError","Усі атрибути стануть приватними","Нічого, усе працюватиме як завжди"],a:2,h:"Повтори, яку роль виконує super() у конструкторі нащадка."},
+{l:2,t:"m",q:"Оберіть ВСІ правильні твердження про успадкування.",o:["Дочірній клас автоматично переймає властивості батька","У записі class Car(Transport) батьківським є клас Transport","Слово pass можна використати як заглушку для порожнього тіла класу","Для успадкування треба копіювати код батька в нащадка","Нащадок не може мати власних атрибутів"],a:[0,1,2],h:"Повтори, як працює успадкування та навіщо воно потрібне (уникнення дублювання коду)."},
+{l:2,t:"m",q:"Для картки card = BankCard(\"Іван\", 100) оберіть ВСІ звернення, які НЕ спричинять AttributeError (приватним є лише __balance).",o:["card.owner","card._counter","card.__balance","card.get_balance()","card.deposit(50)"],a:[0,1,3,4],h:"Повтори рівні доступу: що Python справді блокує, а що лише домовленість."},
+{l:3,t:"f",q:"Клас VideoPost має успадковувати клас Post. Впишіть пропущене слово.",tpl:"class VideoPost(##):",a:[["Post"]],h:"Повтори, яке ім’я записують у дужках: батьківського чи дочірнього класу."},
+{l:3,t:"f",q:"Конструктор VideoPost має передати author батьківському класу. Впишіть два пропущені слова.",tpl:"##().__init__(##)",a:[["super"],["author"]],h:"Повтори виклик super().__init__() та які аргументи треба передавати батьку."},
+{l:4,t:"c",q:"Знайдіть рядки з помилками. Позначте їх усі.",code:["class Transport:","    def __init__(self, name):","        self.name = name","    def move(self)","        print(\"Транспорт рухається\")","class Car(Transport):","    def honk(self):","        print(\"Біп-біп!\")","car = Car(\"BMW\")","car.move"],a:[4,10],h:"Повтори синтаксис оголошення методу та різницю між назвою методу й його викликом."},
+{l:4,t:"c",q:"Знайдіть рядки з помилками. Позначте їх усі.",code:["class Animal:","    def __init__(self, name):","        self.name = name","class Cat(Animal):","    def __init__(self, name, color):","        super().__init__(name, color)","        self.color = color","cat = Cat(\"Мурчик\", \"рудий\")","print(cat.__name)"],a:[6,9],h:"Повтори, які аргументи очікує конструктор батька і як називається публічний атрибут name."}
+]};
+
+let S,rec,timer,running=false,hid=0,pend=false;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const keyOf=v=>rec.email.toLowerCase()+"|"+v;
+
+function init(){
+  rec=load();rec.log=rec.log||{};rec.done=rec.done||{};let n="";
+  if(rec.active){const a=typeof rec.active==="string"?{k:rec.active}:rec.active;(rec.log[a.k]=rec.log[a.k]||[]).push({r:"оновлення або закриття сторінки",s:a.s,e:rec.hb||Date.now()});rec.active=null;save();
+    n="Попередню спробу перервано (оновлення або закриття сторінки). Спробу враховано, оберіть варіант і почніть спочатку."}
+  home(n);
+}
+function home(notice,err){
+  running=false;clearInterval(timer);
+  $("#app").innerHTML=`<div class="card"><h1>Інкапсуляція. Успадкування. Прості ієрархії класів</h1>
+  <p class="mut">Тренажер з Python · 10 клас · 10 завдань, по 1 балу.</p>
+  ${notice?`<div class="notice">${esc(notice)}</div>`:""}
+  <p>На кожне завдання — <b>одна спроба</b>. Не оновлюйте сторінку й не перемикайте вкладки: перше перемикання — попередження, друге завершує тест. Кожна перервана спроба знімає 1 бал. Кожен варіант можна пройти лише раз.</p>
+  <label for="em"><b>Корпоративна пошта</b></label>
+  <input id="em" type="email" autocomplete="off" value="${esc(rec.email||"")}" placeholder="name@onvk13.net">
+  <p style="color:var(--bad);margin:6px 0 0" id="emerr">${esc(err||"")}</p>
+  <div class="vr"><button class="btn" data-v="1">Варіант 1</button><button class="btn" data-v="2">Варіант 2</button></div>
+  <p class="mut" style="margin-top:14px">Дані нікуди не надсилаються. Лічильник спроб зберігається лише локально у вашому браузері.</p></div>`;
+  document.querySelectorAll(".vr .btn").forEach(b=>b.onclick=()=>{
+    const v=$("#em").value.trim(),m=v.match(/^([^\s@]+)@onvk13\.net$/i),e=t=>{$("#emerr").textContent=t};
+    if(!m)return e("Вкажіть пошту у форматі …@onvk13.net");
+    if(!OK.has(H("onvk13-oop|"+m[1].toLowerCase())))return e("Цієї пошти немає у списку учнів. Перевірте написання або зверніться до вчителя.");
+    rec.email=v;if(rec.done[keyOf(b.dataset.v)]&&H("onvk13-oop|"+m[1].toLowerCase())!=="254wl086reu"){return e("Варіант "+b.dataset.v+" з цієї пошти вже пройдено. Оберіть інший варіант.")}
+    start(+b.dataset.v)});
+}
+function start(v){
+  const qs=shuf(V[v]).map(q=>({q,ord:q.o?shuf(q.o.map((_,k)=>k)):null}));
+  S={v,qs,i:0,res:[],t0:Date.now(),key:keyOf(v)};hid=0;pend=false;running=true;
+  rec.active={k:S.key,s:S.t0};rec.hb=Date.now();save();
+  timer=setInterval(()=>{const e=$("#tm");if(e)e.textContent=fmt(Math.floor((Date.now()-S.t0)/1000));rec.hb=Date.now();save()},1000);
+  show();
+}
+function show(){
+  const{q,ord}=S.qs[S.i];let body="";
+  if(q.t==="s"||q.t==="m")body=ord.map(k=>`<label class="opt"><input type="${q.t==="s"?"radio":"checkbox"}" name="o" value="${k}"><span>${esc(q.o[k])}</span></label>`).join("");
+  else if(q.t==="f"){let n=0;body=`<div class="fill mono">${q.tpl.split("##").map((p,k,a)=>esc(p)+(k<a.length-1?`<input type="text" class="fi" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Пропуск ${++n}">`:"")).join("")}</div>`}
+  else body=`<pre class="code mono">${q.code.map((c,k)=>`<label class="ln"><input type="checkbox" value="${k+1}"><b>${k+1}</b><code>${esc(c)||" "}</code></label>`).join("")}</pre>`;
+  const hint={m:"Оберіть кілька варіантів.",c:"Натискайте на рядки з помилками.",s:"Оберіть один варіант із п’яти.",f:"Впишіть пропущене."}[q.t];
+  $("#app").innerHTML=`<div class="card" id="box"><div class="top"><span>Варіант ${S.v} · Завдання ${S.i+1} з 10</span><span class="mono" style="word-break:break-all"><span class="mut">${esc(rec.email)}</span> · <span id="tm">${fmt(Math.floor((Date.now()-S.t0)/1000))}</span></span></div>
+  <div class="bar"><i style="width:${S.i*10}%"></i></div><span class="lvl">${LV[q.l]}</span>
+  <h2>${esc(q.q)}</h2><p class="mut">${hint}</p>${body}<button class="btn" id="chk" disabled>Перевірити</button><div id="fbx"></div></div>`;
+  const upd=()=>{
+    const ins=[...document.querySelectorAll("#box input:not(.fi)")];
+    ins.forEach(i=>i.closest(".opt,.ln")?.classList.toggle("sel",i.checked));
+    $("#chk").disabled=q.t==="f"?[...document.querySelectorAll(".fi")].some(i=>!i.value.trim()):(q.t==="c"?false:!ins.some(i=>i.checked));
+  };
+  $("#box").addEventListener("input",upd);$("#box").addEventListener("change",upd);
+  $("#chk").onclick=check;upd();
+  document.querySelectorAll(".fi").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("#chk").disabled)check()}));
+}
+function check(){
+  const{q}=S.qs[S.i],box=$("#box");let ok;
+  box.classList.add("locked");
+  if(q.t==="f"){const ins=[...document.querySelectorAll(".fi")];ins.forEach(i=>i.disabled=true);
+    ok=ins.every((i,k)=>q.a[k].includes(i.value.trim().replace(/\s+/g,"")))}
+  else{const ins=[...box.querySelectorAll("input")],p=ins.filter(i=>i.checked).map(i=>+i.value),a=[].concat(q.a);
+    ins.forEach(i=>i.disabled=true);ok=p.length===a.length&&a.every(x=>p.includes(x))}
+  S.res[S.i]=ok;$("#chk").remove();
+  $("#fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"<b>✅ Правильно!</b>":"<b>❌ Неправильно.</b> Підказка: "+esc(q.h)}</div><button class="btn" id="nx">${S.i<9?"Далі":"Показати результат"}</button>`;
+  $("#nx").onclick=()=>{S.i<9?(S.i++,show()):finish(null)};$("#nx").focus();
+}
+function finish(reason){
+  if(!running)return;running=false;clearInterval(timer);
+  const secs=Math.floor((Date.now()-S.t0)/1000),k=S.key;
+  const now=Date.now();if(reason)(rec.log[k]=rec.log[k]||[]).push({r:reason,s:S.t0,e:now});
+  rec.active=null;const log=(rec.log[k]||[]).slice();
+  if(!reason){rec.done[k]=1;delete rec.log[k]}
+  save();
+  const T=ms=>ms?new Date(ms).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"—";
+  const att=log.map(x=>typeof x==="string"?{why:"перервано: "+x}:{s:x.s,e:x.e,why:"перервано: "+x.r});
+  if(!reason)att.push({s:S.t0,e:now,why:"завершено"});
+  const cor=S.res.filter(Boolean).length,pen=log.length,sc=Math.max(0,cor-pen),pct=sc*10;
+  const refl=pct>=90?"Відмінно! Ви впевнено володієте інкапсуляцією, успадкуванням і super().":pct>=75?"Дуже добре! Незначні прогалини — повторіть теми, у яких були підказки.":pct>=50?"Непоганий результат, але повторіть рівні доступу (_ та __) і роботу super().":pct>=25?"Потрібне повторення: перечитайте матеріал уроку й потренуйтеся ще.":"Варто почати з основ: що таке клас, інкапсуляція та синтаксис class Нащадок(Батько). Не засмучуйтесь — повторіть і спробуйте знову!";
+  const col=pct>=75?"var(--ok)":pct>=50?"var(--wr)":"var(--bad)";
+  $("#app").innerHTML=`<div class="card res"><h1>Результат</h1>
+  <p class="mut">Пошта: <b class="mono">${esc(rec.email)}</b> · Варіант: <b>${S.v}</b></p>
+  ${reason?`<div class="notice">Тест завершено достроково: ${esc(reason)}. Незавершені завдання зараховано як неправильні.</div>`:""}
+  <div class="stats"><div class="st">За правильні відповіді<b class="big">${cor} / 10</b></div><div class="st">З урахуванням штрафів<b class="big" style="color:${col}">${sc} / 10</b></div><div class="st">Час<b class="mono">${fmt(secs)}</b></div><div class="st">Спроб<b>${log.length+1}</b></div></div>
+  <p><b>Завдання:</b></p><div class="rv">${S.qs.map((_,i)=>`<span class="${S.res[i]?"y":"n"}" title="Завдання ${i+1}">${S.res[i]?"✓":"✗"}</span>`).join("")}</div>
+  <p><b>Спроби (початок — кінець, тривалість):</b></p><ul class="log">${att.map((a,i)=>`<li>Спроба ${i+1}: ${T(a.s)} — ${T(a.e)}, ${a.s&&a.e?fmt(Math.round((a.e-a.s)/1000)):"—"} · ${esc(a.why)}</li>`).join("")}</ul>
+  <p><b>Рефлексія:</b> ${refl}</p>
+  <button class="btn" id="again">${reason?"Спробувати знову":"На головну"}</button></div>`;
+  $("#again").onclick=()=>home("");
+}
+document.addEventListener("visibilitychange",()=>{
+  if(!running)return;
+  if(document.hidden){hid++;if(hid>=2)finish("перемикання або згортання вкладки (повторно)");else pend=true}
+  else if(pend){pend=false;warnNow("Ви залишили сторінку тесту.")}
+});
+$("#wok").onclick=()=>{$("#warn").hidden=true};
+window.addEventListener("beforeunload",e=>{if(running){e.preventDefault();e.returnValue=""}});
+["copy","cut","paste","drop","dragstart","contextmenu"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),true));
+document.addEventListener("selectstart",e=>{if(!(e.target.closest&&e.target.closest("input")))e.preventDefault()});
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","v","a","u","s","p"].includes(k)||(e.shiftKey&&k==="insert")||(e.ctrlKey&&k==="insert")||k==="f12")e.preventDefault()},true);
+function warnNow(m){$("#wmsg").innerHTML=m+" Це <b>перше й останнє</b> попередження. Якщо це повториться, тест завершиться, а до результату додасться ще одна спроба (−1 бал).";$("#warn").hidden=false;$("#wok").focus()}
+function shot(){if(!running)return;try{navigator.clipboard.writeText(" ")}catch(e){}
+  hid++;if(hid>=2)finish("спроба зробити скриншот");else warnNow("Виявлено спробу зробити скриншот.")}
+document.addEventListener("keyup",e=>{if(e.key==="PrintScreen")shot()});
+document.addEventListener("keydown",e=>{if(e.metaKey&&e.shiftKey&&["Digit3","Digit4","Digit5","KeyS"].includes(e.code))shot()});
+init();
+</script>
+</body>
+</html>
